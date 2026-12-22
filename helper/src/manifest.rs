@@ -8,9 +8,10 @@ use serde_json::{json, Value};
 
 pub const EFFECT_ID: &str = "mos.particular";
 
-// Flat parameter slot offsets (53 f64 slots across 42 API 2 parameters).
+// Flat parameter slot offsets (53 f64 slots across 43 API 2 parameters).
 pub const IDX_EMITTER_TYPE: usize = 0;
-pub const IDX_EMITTER_POS: usize = 1; // point3: 1, 2, 3
+pub const IDX_EMITTER_POS: usize = 1; // point: 1, 2
+pub const IDX_EMITTER_Z: usize = 3;
 pub const IDX_EMITTER_SIZE_X: usize = 4;
 pub const IDX_EMITTER_SIZE_Y: usize = 5;
 pub const IDX_EMITTER_SIZE_Z: usize = 6;
@@ -89,7 +90,8 @@ pub fn manifest() -> Value {
         "params": [
             // Emitter
             { "id": "emitter_type", "name": "发射器类型", "group": "发射器", "type": "popup", "options": ["点 (Point)", "立方体 (Box)", "球体 (Sphere)", "圆环 (Ring)"], "default": 0 },
-            { "id": "emitter_pos", "name": "发射器位置", "group": "发射器", "type": "point3", "default": [0.5, 0.5, 0.0] },
+            { "id": "emitter_pos", "name": "发射器位置", "group": "发射器", "type": "point", "default": [0.5, 0.5] },
+            { "id": "emitter_z", "name": "发射器 Z 深度 px", "group": "发射器", "type": "slider", "default": 0.0, "min": -2000.0, "max": 2000.0, "sliderMin": -500.0, "sliderMax": 500.0, "decimals": 1 },
             { "id": "emitter_size_x", "name": "发射器尺寸 X px", "group": "发射器", "type": "slider", "default": 120.0, "min": 0.0, "max": 4000.0, "sliderMin": 0.0, "sliderMax": 800.0, "decimals": 1 },
             { "id": "emitter_size_y", "name": "发射器尺寸 Y px", "group": "发射器", "type": "slider", "default": 120.0, "min": 0.0, "max": 4000.0, "sliderMin": 0.0, "sliderMax": 800.0, "decimals": 1 },
             { "id": "emitter_size_z", "name": "发射器尺寸 Z px", "group": "发射器", "type": "slider", "default": 120.0, "min": 0.0, "max": 4000.0, "sliderMin": 0.0, "sliderMax": 800.0, "decimals": 1 },
@@ -168,29 +170,16 @@ pub fn parse_params(
     let ox = if origin[0].is_finite() { origin[0] } else { 0.0 };
     let oy = if origin[1].is_finite() { origin[1] } else { 0.0 };
 
-    // point3 x, y arrive in buffer pixels relative to buffer origin; z arrives as-is (layer px).
+    // `point` x, y arrive in buffer pixels relative to buffer origin; `emitter_z` is layer px.
     let def_ex = ox + lw * 0.5 * safe_scale;
     let def_ey = oy + lh * 0.5 * safe_scale;
     let ex_buf = f_at(flat, IDX_EMITTER_POS, def_ex);
     let ey_buf = f_at(flat, IDX_EMITTER_POS + 1, def_ey);
-    let ez_world = f_at(flat, IDX_EMITTER_POS + 2, 0.0);
-
-    // EffectCraft API 2 docs specify point3 x, y arrive in buffer pixels (z as-is),
-    // yet current EffectCraft builds send raw normalized default values [0.5, 0.5, 0.0].
-    // Detect normalized layer fractions within [-0.5, 1.5] when layer_size > 16 px.
-    let (ex_px, ey_px) = if lw > 16.0
-        && lh > 16.0
-        && (-0.5..=1.5).contains(&ex_buf)
-        && (-0.5..=1.5).contains(&ey_buf)
-    {
-        (ox + ex_buf * lw * safe_scale, oy + ey_buf * lh * safe_scale)
-    } else {
-        (ex_buf, ey_buf)
-    };
+    let ez_world = f_at(flat, IDX_EMITTER_Z, 0.0);
 
     let emitter_pos = [
-        (ex_px - ox) / safe_scale - lw * 0.5,
-        (ey_px - oy) / safe_scale - lh * 0.5,
+        (ex_buf - ox) / safe_scale - lw * 0.5,
+        (ey_buf - oy) / safe_scale - lh * 0.5,
         ez_world,
     ];
 
@@ -289,7 +278,10 @@ mod tests {
                     assert!(def >= 0 && (def as usize) < opts.len());
                     flat_count += 1;
                 }
-                "point" => flat_count += 2,
+                "point" => {
+                    assert_eq!(p["default"].as_array().unwrap().len(), 2);
+                    flat_count += 2;
+                }
                 "point3" => {
                     assert_eq!(p["default"].as_array().unwrap().len(), 3);
                     flat_count += 3;
@@ -303,6 +295,26 @@ mod tests {
                 other => panic!("unexpected type {other}"),
             }
         }
+        assert_eq!(params.len(), 43);
         assert_eq!(flat_count, FLAT_LEN);
+    }
+
+    #[test]
+    fn emitter_point_and_z_decode_as_buffer_pixels() {
+        let mut flat = vec![0.0; FLAT_LEN];
+        flat[IDX_EMITTER_POS] = 960.0;
+        flat[IDX_EMITTER_POS + 1] = 540.0;
+        flat[IDX_EMITTER_Z] = -125.0;
+        let p = parse_params(&flat, &[], [0.0, 0.0], [1920.0, 1080.0], 1.0);
+        assert!((p.emitter_pos[0] - 0.0).abs() < 1e-9);
+        assert!((p.emitter_pos[1] - 0.0).abs() < 1e-9);
+        assert!((p.emitter_pos[2] - (-125.0)).abs() < 1e-9);
+
+        // Raw corner pixel coordinate (0.5, 0.5) must stay near the top-left corner, not remap to center.
+        flat[IDX_EMITTER_POS] = 0.5;
+        flat[IDX_EMITTER_POS + 1] = 0.5;
+        let corner = parse_params(&flat, &[], [0.0, 0.0], [1920.0, 1080.0], 1.0);
+        assert!((corner.emitter_pos[0] - (-959.5)).abs() < 1e-9);
+        assert!((corner.emitter_pos[1] - (-539.5)).abs() < 1e-9);
     }
 }

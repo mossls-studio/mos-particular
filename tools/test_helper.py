@@ -286,6 +286,8 @@ def validate_manifest(m: dict[str, Any], lang: str) -> None:
             opts = p["options"]
             assert isinstance(opts, list) and len(opts) >= 2
             assert isinstance(p["default"], int) and 0 <= p["default"] < len(opts)
+        elif ty == "point":
+            assert isinstance(p["default"], list) and len(p["default"]) == 2
         elif ty == "point3":
             assert isinstance(p["default"], list) and len(p["default"]) == 3
         elif ty == "color":
@@ -428,7 +430,10 @@ def main() -> None:
 
         # Cross-check zh vs en param count & popup option lengths
         zp, ep = manifests["zh"]["params"], manifests["en"]["params"]
-        assert len(zp) == len(ep) == 42, (len(zp), len(ep))
+        assert len(zp) == len(ep) == 43, (len(zp), len(ep))
+        ep_by_id = {p["id"]: p for p in ep}
+        assert ep_by_id["emitter_pos"]["type"] == "point", ep_by_id["emitter_pos"]
+        assert ep_by_id["emitter_z"]["type"] == "slider", ep_by_id["emitter_z"]
         for a, b in zip(zp, ep):
             assert a["id"] == b["id"] and a["type"] == b["type"]
             if a["type"] == "popup":
@@ -442,6 +447,7 @@ def main() -> None:
             w, h = 320, 180
             bg = solid_rgba_bytes(w, h, (0.02, 0.03, 0.06, 1.0))
             base_flat, idx = flatten_defaults(manifest, w, h)
+            assert len(base_flat) == 53, f"expected 53 flat slots, got {len(base_flat)}"
             tiles: list[tuple[str, Image.Image]] = []
 
             # 2. Multi-time determinism

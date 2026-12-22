@@ -27,6 +27,7 @@
       }
     },
     "emitter_pos": { "name": { "zh": "发射器位置", "en": "Emitter Position" } },
+    "emitter_z": { "name": { "zh": "发射器 Z 深度 px", "en": "Emitter Z px" } },
     "emitter_size_x": { "name": { "zh": "发射器尺寸 X px", "en": "Emitter Size X px" } },
     "emitter_size_y": { "name": { "zh": "发射器尺寸 Y px", "en": "Emitter Size Y px" } },
     "emitter_size_z": { "name": { "zh": "发射器尺寸 Z px", "en": "Emitter Size Z px" } },
