@@ -6,6 +6,7 @@
 //! effectcraft-helper-mos-particular: EffectCraft external effect helper providing
 //! `mos_particular` (`mos.particular`).
 
+mod curve_ui;
 mod engine;
 mod lang;
 mod manifest;
@@ -81,6 +82,37 @@ enum Req {
     },
     Destroy {
         instance: u64,
+    },
+    UiDraw {
+        effect: String,
+        param_id: String,
+        time: f64,
+        size: [f32; 2],
+        state: String,
+        flat: Vec<f64>,
+        #[serde(default)]
+        texts: Vec<String>,
+    },
+    UiPixels {
+        effect: String,
+        param_id: String,
+        time: f64,
+        width: u32,
+        height: u32,
+        state: String,
+        flat: Vec<f64>,
+        #[serde(default)]
+        texts: Vec<String>,
+    },
+    UiEvent {
+        effect: String,
+        param_id: String,
+        time: f64,
+        state: String,
+        event: serde_json::Value,
+        flat: Vec<f64>,
+        #[serde(default)]
+        texts: Vec<String>,
     },
     Ping,
     Shutdown,
@@ -161,7 +193,7 @@ fn main() {
                 lang::localize_manifest(&mut m);
                 host.send(json!({
                     "op": "effects",
-                    "effects": [{"manifest": m, "padding": false}],
+                    "effects": [{"manifest": m, "padding": false, "custom_ui": true}],
                     "errors": []
                 }));
             }
@@ -200,6 +232,17 @@ fn main() {
                         host.send(json!({"op": "error", "message": e}));
                     }
                 }
+            }
+            Req::UiDraw { param_id, size, state, .. } => {
+                let ops = curve_ui::draw(&param_id, size, &state);
+                host.send(json!({"op": "ui_draw", "ops": ops}));
+            }
+            Req::UiPixels { .. } => {
+                host.send(json!({"op": "ui_pixels", "rgba": null}));
+            }
+            Req::UiEvent { param_id, state, event, .. } => {
+                let resp = curve_ui::handle_event(&param_id, &state, &event);
+                host.send(json!({"op": "ui_event", "response": resp}));
             }
             Req::Image { .. } | Req::Params { .. } | Req::Destroy { .. } => {}
             Req::Ping => host.send(json!({"op": "pong"})),

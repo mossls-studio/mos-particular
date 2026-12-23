@@ -145,12 +145,18 @@ pub struct Params {
     /// 0.0..=1.0
     pub size_random: f64,
     pub size_over_life: SizeOverLife,
+    /// Optional baked LUT sampled from `size_curve_ui` (`custom_ui`).
+    pub size_curve_lut: Option<[f32; 65]>,
     /// 0.0..=1.0
     pub opacity: f64,
     pub opacity_over_life: OpacityOverLife,
+    /// Optional baked LUT sampled from `opacity_curve_ui` (`custom_ui`).
+    pub opacity_curve_lut: Option<[f32; 65]>,
     pub color_start: [f32; 4],
     pub color_mid: [f32; 4],
     pub color_end: [f32; 4],
+    /// Optional multi-stop gradient ramp from `color_ramp_ui` (`custom_ui`).
+    pub color_ramp: Option<([(f32, [f32; 4]); 12], usize)>,
 
     // Physics
     /// Downward acceleration (+Y) in layer px/s².
@@ -210,11 +216,14 @@ impl Default for Params {
             size: 14.0,
             size_random: 0.40,
             size_over_life: SizeOverLife::FadeInOut,
+            size_curve_lut: None,
             opacity: 0.90,
             opacity_over_life: OpacityOverLife::FadeInOut,
+            opacity_curve_lut: None,
             color_start: [1.0, 0.92, 0.72, 1.0],
             color_mid: [1.0, 0.52, 0.18, 1.0],
             color_end: [0.45, 0.16, 0.65, 1.0],
+            color_ramp: None,
 
             gravity: 120.0,
             air_resistance: 0.4,
@@ -585,6 +594,39 @@ fn eval_opacity_curve(mode: OpacityOverLife, u: f64) -> f64 {
 }
 
 #[inline]
+fn sample_lut65(lut: &[f32; 65], u: f64) -> f64 {
+    let pos = (u.clamp(0.0, 1.0) * 64.0) as f32;
+    let i0 = (pos.floor() as usize).min(64);
+    let i1 = (i0 + 1).min(64);
+    let f = pos - i0 as f32;
+    (lut[i0] + (lut[i1] - lut[i0]) * f).clamp(0.0, 1.0) as f64
+}
+
+#[inline]
+fn eval_color_ramp(ramp: &([(f32, [f32; 4]); 12], usize), u: f32) -> [f32; 4] {
+    let n = ramp.1.clamp(1, 12);
+    let uc = u.clamp(0.0, 1.0);
+    if n == 1 || uc <= ramp.0[0].0 {
+        return ramp.0[0].1;
+    }
+    for i in 0..(n - 1) {
+        let a = ramp.0[i];
+        let b = ramp.0[i + 1];
+        if uc <= b.0 {
+            let span = (b.0 - a.0).max(1e-5);
+            let t = (uc - a.0) / span;
+            return [
+                (finite_f32(a.1[0]) + (finite_f32(b.1[0]) - finite_f32(a.1[0])) * t).max(0.0),
+                (finite_f32(a.1[1]) + (finite_f32(b.1[1]) - finite_f32(a.1[1])) * t).max(0.0),
+                (finite_f32(a.1[2]) + (finite_f32(b.1[2]) - finite_f32(a.1[2])) * t).max(0.0),
+                (finite_f32(a.1[3]) + (finite_f32(b.1[3]) - finite_f32(a.1[3])) * t).clamp(0.0, 1.0),
+            ];
+        }
+    }
+    ramp.0[n - 1].1
+}
+
+#[inline]
 fn eval_color(start: [f32; 4], mid: [f32; 4], end: [f32; 4], u: f32) -> [f32; 4] {
     let uc = u.clamp(0.0, 1.0);
     let (a, b, t) = if uc < 0.5 {
@@ -783,20 +825,29 @@ fn simulate_and_project(
         }
         let age_u = (tau / life).clamp(0.0, 1.0);
 
-        let opacity_mul = eval_opacity_curve(params.opacity_over_life, age_u);
-        let color = eval_color(
-            params.color_start,
-            params.color_mid,
-            params.color_end,
-            age_u as f32,
-        );
+        let opacity_mul = match params.opacity_curve_lut {
+            Some(ref lut) => sample_lut65(lut, age_u),
+            None => eval_opacity_curve(params.opacity_over_life, age_u),
+        };
+        let color = match params.color_ramp {
+            Some(ref ramp) => eval_color_ramp(ramp, age_u as f32),
+            None => eval_color(
+                params.color_start,
+                params.color_mid,
+                params.color_end,
+                age_u as f32,
+            ),
+        };
         let mut p_alpha = (base_opacity * opacity_mul * color[3] as f64) as f32;
         if p_alpha <= 1e-4 {
             continue;
         }
 
         let u_size = hash_u01(seed, idx, 0x003);
-        let size_curve = eval_size_curve(params.size_over_life, age_u);
+        let size_curve = match params.size_curve_lut {
+            Some(ref lut) => sample_lut65(lut, age_u),
+            None => eval_size_curve(params.size_over_life, age_u),
+        };
         let size_mult = (1.0 + size_rand * (u_size * 2.0 - 1.0)).max(0.12);
         let diam_layer = base_size * size_mult * size_curve;
         if diam_layer <= 0.02 {

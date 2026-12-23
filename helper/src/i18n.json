@@ -58,6 +58,7 @@
         "en": ["Constant", "Fade In-Out", "Shrink", "Pulse"]
       }
     },
+    "size_curve_ui": { "name": { "zh": "大小曲线编辑器", "en": "Size Curve Editor" } },
     "opacity": { "name": { "zh": "不透明度 %", "en": "Opacity %" } },
     "opacity_over_life": {
       "name": { "zh": "透明随生命", "en": "Opacity Over Life" },
@@ -66,9 +67,11 @@
         "en": ["Constant", "Fade In-Out", "Fade Out", "Fade In"]
       }
     },
+    "opacity_curve_ui": { "name": { "zh": "透明曲线编辑器", "en": "Opacity Curve Editor" } },
     "color_start": { "name": { "zh": "起始颜色", "en": "Color Start" } },
     "color_mid": { "name": { "zh": "中间颜色", "en": "Color Mid" } },
     "color_end": { "name": { "zh": "结束颜色", "en": "Color End" } },
+    "color_ramp_ui": { "name": { "zh": "生命色彩渐变", "en": "Color Over Life Ramp" } },
 
     "gravity": { "name": { "zh": "重力 px/s²", "en": "Gravity px/s²" } },
     "air_resistance": { "name": { "zh": "空气阻力", "en": "Air Resistance" } },

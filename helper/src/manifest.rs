@@ -3,6 +3,7 @@
 
 //! EffectCraft API 2 manifest and flat-parameter decoder for `mos_particular`.
 
+use crate::curve_ui;
 use crate::engine::{self, BlendMode, EmitterType, OpacityOverLife, Params, ParticleType, SizeOverLife};
 use serde_json::{json, Value};
 
@@ -111,11 +112,14 @@ pub fn manifest() -> Value {
             { "id": "size", "name": "粒子大小 px", "group": "粒子", "type": "slider", "default": 14.0, "min": 0.5, "max": 400.0, "sliderMin": 1.0, "sliderMax": 100.0, "decimals": 1 },
             { "id": "size_random", "name": "大小随机 %", "group": "粒子", "type": "slider", "default": 40.0, "min": 0.0, "max": 100.0, "sliderMin": 0.0, "sliderMax": 100.0, "decimals": 1 },
             { "id": "size_over_life", "name": "大小随生命", "group": "粒子", "type": "popup", "options": ["恒定", "淡入淡出", "逐渐缩小", "脉冲"], "default": 1 },
+            { "id": "size_curve_ui", "name": "大小曲线编辑器", "group": "粒子", "type": "custom_ui", "height": 152.0, "default": curve_ui::default_size_curve_json(), "expanded": true },
             { "id": "opacity", "name": "不透明度 %", "group": "粒子", "type": "slider", "default": 90.0, "min": 0.0, "max": 100.0, "sliderMin": 0.0, "sliderMax": 100.0, "decimals": 1 },
             { "id": "opacity_over_life", "name": "透明随生命", "group": "粒子", "type": "popup", "options": ["恒定", "淡入淡出", "淡出", "淡入"], "default": 1 },
+            { "id": "opacity_curve_ui", "name": "透明曲线编辑器", "group": "粒子", "type": "custom_ui", "height": 152.0, "default": curve_ui::default_opacity_curve_json(), "expanded": true },
             { "id": "color_start", "name": "起始颜色", "group": "粒子", "type": "color", "default": [1.0, 0.92, 0.72, 1.0] },
             { "id": "color_mid", "name": "中间颜色", "group": "粒子", "type": "color", "default": [1.0, 0.52, 0.18, 1.0] },
             { "id": "color_end", "name": "结束颜色", "group": "粒子", "type": "color", "default": [0.45, 0.16, 0.65, 1.0] },
+            { "id": "color_ramp_ui", "name": "生命色彩渐变", "group": "粒子", "type": "custom_ui", "height": 112.0, "default": curve_ui::default_ramp_json(), "expanded": true },
 
             // Physics
             { "id": "gravity", "name": "重力 px/s²", "group": "物理", "type": "slider", "default": 120.0, "min": -2000.0, "max": 2000.0, "sliderMin": -600.0, "sliderMax": 600.0, "decimals": 1 },
@@ -146,7 +150,7 @@ pub fn manifest() -> Value {
 
 pub fn parse_params(
     flat: &[f64],
-    _texts: &[String],
+    texts: &[String],
     origin: [f64; 2],
     layer_size: [f64; 2],
     scale: f64,
@@ -207,13 +211,16 @@ pub fn parse_params(
         size: f_at(flat, IDX_SIZE, d.size),
         size_random: (f_at(flat, IDX_SIZE_RANDOM, d.size_random * 100.0) * 0.01).clamp(0.0, 1.0),
         size_over_life: SizeOverLife::from_index(f_at(flat, IDX_SIZE_OVER_LIFE, 1.0).round() as i32),
+        size_curve_lut: texts.first().and_then(|s| curve_ui::bake_curve_lut(s, true)),
         opacity: (f_at(flat, IDX_OPACITY, d.opacity * 100.0) * 0.01).clamp(0.0, 1.0),
         opacity_over_life: OpacityOverLife::from_index(
             f_at(flat, IDX_OPACITY_OVER_LIFE, 1.0).round() as i32,
         ),
+        opacity_curve_lut: texts.get(1).and_then(|s| curve_ui::bake_curve_lut(s, false)),
         color_start: c_at(flat, IDX_COLOR_START, d.color_start),
         color_mid: c_at(flat, IDX_COLOR_MID, d.color_mid),
         color_end: c_at(flat, IDX_COLOR_END, d.color_end),
+        color_ramp: texts.get(2).and_then(|s| curve_ui::bake_ramp(s)),
 
         gravity: f_at(flat, IDX_GRAVITY, d.gravity),
         air_resistance: f_at(flat, IDX_AIR_RESISTANCE, d.air_resistance),
@@ -291,11 +298,11 @@ mod tests {
                     flat_count += 4;
                 }
                 "layer" => flat_count += 1,
-                "text" | "hidden" => {}
+                "text" | "hidden" | "custom_ui" => {}
                 other => panic!("unexpected type {other}"),
             }
         }
-        assert_eq!(params.len(), 43);
+        assert_eq!(params.len(), 46);
         assert_eq!(flat_count, FLAT_LEN);
     }
 
