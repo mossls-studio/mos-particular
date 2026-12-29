@@ -8,22 +8,41 @@
     "en": "mos_particular"
   },
   "description": {
-    "zh": "确定性 3D 粒子系统（Trapcode Particular 风格）：任意时间轴位置无状态精确还原，支持点/盒/球/圆环发射器、解析重力/风力/空气阻力物理、旋涡湍流场、五种粒子形态、生命周期尺寸/透明度/三色渐变、3D 轨道摄像机与景深散景。",
-    "en": "Deterministic 3D particle system (Trapcode Particular style): stateless-at-time-t simulation for bit-exact scrubbing, Point/Box/Sphere/Ring emitters, analytical gravity/wind/drag physics, swirl FBM turbulence field, 5 particle shapes, over-life size/opacity/3-stop color curves, 3D orbit camera, and depth-of-field bokeh."
+    "zh": "确定性 3D 粒子系统（Trapcode Particular v3 风格）：任意时间轴位置无状态精确还原，支持点/盒/球/圆环/网格发射器、5 种方向模式、含羽化云团的 6 种粒子形态、空气/反弹双物理模型与辅助发射系统、3D 着色、世界变换、可见性淡入淡出、景深散景与运动模糊。",
+    "en": "Deterministic 3D particle system (Trapcode Particular v3 style): stateless-at-time-t simulation for bit-exact scrubbing, Point/Box/Sphere/Ring/Grid emitters, 5 direction modes, 6 particle shapes incl. Cloudlet, Air/Bounce physics with Aux system, 3D shading, world transform, visibility fade, DOF bokeh, and motion blur."
   },
   "groups": {
+    "工作室": { "zh": "工作室", "en": "Studio" },
     "发射器": { "zh": "发射器", "en": "Emitter" },
+    "发射器/方向与速度": { "zh": "发射器/方向与速度", "en": "Emitter/Direction & Velocity" },
+    "方向与速度": { "zh": "方向与速度", "en": "Direction & Velocity" },
     "粒子": { "zh": "粒子", "en": "Particle" },
+    "粒子/旋转": { "zh": "粒子/旋转", "en": "Particle/Rotation" },
+    "旋转": { "zh": "旋转", "en": "Rotation" },
     "物理": { "zh": "物理", "en": "Physics" },
-    "摄像机": { "zh": "摄像机", "en": "Camera" },
-    "渲染": { "zh": "渲染", "en": "Render" }
+    "物理/空气": { "zh": "物理/空气", "en": "Physics/Air" },
+    "空气": { "zh": "空气", "en": "Air" },
+    "物理/湍流场": { "zh": "物理/湍流场", "en": "Physics/Turbulence Field" },
+    "湍流场": { "zh": "湍流场", "en": "Turbulence Field" },
+    "物理/反弹平面": { "zh": "物理/反弹平面", "en": "Physics/Bounce Plane" },
+    "反弹平面": { "zh": "反弹平面", "en": "Bounce Plane" },
+    "辅助系统": { "zh": "辅助系统", "en": "Aux System" },
+    "着色": { "zh": "着色", "en": "Shading" },
+    "世界变换": { "zh": "世界变换", "en": "World Transform" },
+    "可见性": { "zh": "可见性", "en": "Visibility" },
+    "摄像机与渲染": { "zh": "摄像机与渲染", "en": "Camera & Render" },
+    "摄像机与渲染/摄像机与景深": { "zh": "摄像机与渲染/摄像机与景深", "en": "Camera & Render/Camera & DOF" },
+    "摄像机与景深": { "zh": "摄像机与景深", "en": "Camera & DOF" },
+    "摄像机与渲染/运动模糊": { "zh": "摄像机与渲染/运动模糊", "en": "Camera & Render/Motion Blur" },
+    "运动模糊": { "zh": "运动模糊", "en": "Motion Blur" }
   },
   "params": {
+    "particular_studio_ui": { "name": { "zh": "粒子工作室", "en": "Particular Studio" } },
     "emitter_type": {
       "name": { "zh": "发射器类型", "en": "Emitter Type" },
       "options": {
-        "zh": ["点 (Point)", "立方体 (Box)", "球体 (Sphere)", "圆环 (Ring)"],
-        "en": ["Point", "Box", "Sphere", "Ring"]
+        "zh": ["点 (Point)", "立方体 (Box)", "球体 (Sphere)", "圆环 (Ring)", "网格 (Grid)"],
+        "en": ["Point", "Box", "Sphere", "Ring", "Grid"]
       }
     },
     "emitter_pos": { "name": { "zh": "发射器位置", "en": "Emitter Position" } },
@@ -32,55 +51,118 @@
     "emitter_size_y": { "name": { "zh": "发射器尺寸 Y px", "en": "Emitter Size Y px" } },
     "emitter_size_z": { "name": { "zh": "发射器尺寸 Z px", "en": "Emitter Size Z px" } },
     "particles_per_sec": { "name": { "zh": "每秒粒子数", "en": "Particles / Sec" } },
+    "pre_run_sec": { "name": { "zh": "预运行时间 s", "en": "Pre-run Sec" } },
+    "seed": { "name": { "zh": "随机种子", "en": "Random Seed" } },
+
+    "direction_mode": {
+      "name": { "zh": "发射方向模式", "en": "Direction Mode" },
+      "options": {
+        "zh": ["全向 (Uniform)", "定向 (Directional)", "双向 (Bi-Directional)", "圆盘 (Disc)", "向外 (Outwards)"],
+        "en": ["Uniform", "Directional", "Bi-Directional", "Disc", "Outwards"]
+      }
+    },
     "velocity": { "name": { "zh": "初速度 px/s", "en": "Velocity px/s" } },
     "velocity_random": { "name": { "zh": "速度随机 %", "en": "Velocity Random %" } },
     "direction_x": { "name": { "zh": "发射方向 X", "en": "Direction X" } },
     "direction_y": { "name": { "zh": "发射方向 Y", "en": "Direction Y" } },
     "spread_angle": { "name": { "zh": "扩散角度 °", "en": "Spread Angle °" } },
-    "pre_run_sec": { "name": { "zh": "预运行时间 s", "en": "Pre-run Sec" } },
-    "seed": { "name": { "zh": "随机种子", "en": "Random Seed" } },
+    "emitter_rot_x": { "name": { "zh": "发射器旋转 X", "en": "Emitter Rotation X" } },
+    "emitter_rot_y": { "name": { "zh": "发射器旋转 Y", "en": "Emitter Rotation Y" } },
+    "emitter_rot_z": { "name": { "zh": "发射器旋转 Z", "en": "Emitter Rotation Z" } },
 
     "life_sec": { "name": { "zh": "生命周期 s", "en": "Life Sec" } },
     "life_random": { "name": { "zh": "生命随机 %", "en": "Life Random %" } },
     "particle_type": {
       "name": { "zh": "粒子类型", "en": "Particle Type" },
       "options": {
-        "zh": ["柔光球体", "硬边圆", "星芒", "运动拖尾", "多边形"],
-        "en": ["Soft Glow Sphere", "Hard Circle", "Starburst", "Motion Streak", "Polygon"]
+        "zh": ["柔光球体", "硬边圆", "星芒", "运动拖尾", "多边形", "羽化云团"],
+        "en": ["Soft Glow Sphere", "Hard Circle", "Starburst", "Motion Streak", "Polygon", "Cloudlet"]
       }
     },
+    "sphere_feather": { "name": { "zh": "球体羽化 %", "en": "Sphere Feather %" } },
     "size": { "name": { "zh": "粒子大小 px", "en": "Size px" } },
     "size_random": { "name": { "zh": "大小随机 %", "en": "Size Random %" } },
-    "size_over_life": {
-      "name": { "zh": "大小随生命", "en": "Size Over Life" },
-      "options": {
-        "zh": ["恒定", "淡入淡出", "逐渐缩小", "脉冲"],
-        "en": ["Constant", "Fade In-Out", "Shrink", "Pulse"]
-      }
-    },
-    "size_curve_ui": { "name": { "zh": "大小曲线编辑器", "en": "Size Curve Editor" } },
+    "size_curve_ui": { "name": { "zh": "大小随生命曲线", "en": "Size Over Life Curve" } },
     "opacity": { "name": { "zh": "不透明度 %", "en": "Opacity %" } },
-    "opacity_over_life": {
-      "name": { "zh": "透明随生命", "en": "Opacity Over Life" },
+    "opacity_random": { "name": { "zh": "透明随机 %", "en": "Opacity Random %" } },
+    "opacity_curve_ui": { "name": { "zh": "透明随生命曲线", "en": "Opacity Over Life Curve" } },
+    "color_mode": {
+      "name": { "zh": "着色模式", "en": "Set Color" },
       "options": {
-        "zh": ["恒定", "淡入淡出", "淡出", "淡入"],
-        "en": ["Constant", "Fade In-Out", "Fade Out", "Fade In"]
+        "zh": ["随生命渐变", "从渐变随机", "出生固定"],
+        "en": ["Over Life", "Random from Gradient", "Fixed at Birth"]
       }
     },
-    "opacity_curve_ui": { "name": { "zh": "透明曲线编辑器", "en": "Opacity Curve Editor" } },
-    "color_start": { "name": { "zh": "起始颜色", "en": "Color Start" } },
-    "color_mid": { "name": { "zh": "中间颜色", "en": "Color Mid" } },
-    "color_end": { "name": { "zh": "结束颜色", "en": "Color End" } },
     "color_ramp_ui": { "name": { "zh": "生命色彩渐变", "en": "Color Over Life Ramp" } },
 
+    "rotation": { "name": { "zh": "初始旋转", "en": "Rotation" } },
+    "rotation_random": { "name": { "zh": "旋转随机 %", "en": "Random Rotation %" } },
+    "rotation_speed": { "name": { "zh": "旋转速度 °/s", "en": "Rotation Speed °/s" } },
+    "orient_to_motion": { "name": { "zh": "朝向运动方向", "en": "Orient to Motion" } },
+
+    "physics_model": {
+      "name": { "zh": "物理模型", "en": "Physics Model" },
+      "options": {
+        "zh": ["空气 (Air)", "反弹 (Bounce)"],
+        "en": ["Air", "Bounce"]
+      }
+    },
     "gravity": { "name": { "zh": "重力 px/s²", "en": "Gravity px/s²" } },
+    "physics_time_factor": { "name": { "zh": "物理时间倍率", "en": "Physics Time Factor" } },
+
     "air_resistance": { "name": { "zh": "空气阻力", "en": "Air Resistance" } },
     "wind_x": { "name": { "zh": "风力 X", "en": "Wind X" } },
     "wind_y": { "name": { "zh": "风力 Y", "en": "Wind Y" } },
     "wind_z": { "name": { "zh": "风力 Z", "en": "Wind Z" } },
-    "turbulence_affect": { "name": { "zh": "湍流影响", "en": "Turbulence Affect" } },
+    "spin_amplitude": { "name": { "zh": "螺旋扰动幅度", "en": "Spin Amplitude" } },
+    "spin_freq": { "name": { "zh": "螺旋扰动频率", "en": "Spin Frequency" } },
+
+    "turbulence_affect": { "name": { "zh": "湍流影响", "en": "Affect Position" } },
+    "turbulence_affect_size": { "name": { "zh": "湍流影响大小 %", "en": "Affect Size %" } },
     "turbulence_freq": { "name": { "zh": "湍流频率", "en": "Turbulence Freq" } },
-    "turbulence_speed": { "name": { "zh": "湍流速度", "en": "Turbulence Speed" } },
+    "turbulence_speed": { "name": { "zh": "湍流速度", "en": "Evolution Speed" } },
+    "turbulence_octaves": { "name": { "zh": "湍流倍频", "en": "Octave Scale Count" } },
+    "turbulence_fade_in": { "name": { "zh": "湍流淡入 s", "en": "Fade-in Time s" } },
+
+    "floor_y": { "name": { "zh": "地面高度 Y px", "en": "Floor Y px" } },
+    "bounce_restitution": { "name": { "zh": "反弹弹性", "en": "Bounce" } },
+    "bounce_random": { "name": { "zh": "反弹随机 %", "en": "Bounce Random %" } },
+    "bounce_slide": { "name": { "zh": "地面摩擦阻尼", "en": "Slide" } },
+
+    "aux_emit": {
+      "name": { "zh": "辅助发射模式", "en": "Emit" },
+      "options": {
+        "zh": ["关闭", "持续发射", "反弹时发射", "消亡时发射"],
+        "en": ["Off", "Continuously", "At Bounce Event", "At Death"]
+      }
+    },
+    "aux_particles_per_sec": { "name": { "zh": "辅助发射数/速率", "en": "Particles / Sec" } },
+    "aux_life_sec": { "name": { "zh": "辅助生命周期 s", "en": "Life Sec" } },
+    "aux_size": { "name": { "zh": "辅助粒子大小 px", "en": "Size px" } },
+    "aux_opacity": { "name": { "zh": "辅助不透明度 %", "en": "Opacity %" } },
+    "aux_velocity": { "name": { "zh": "辅助初速度 px/s", "en": "Velocity px/s" } },
+    "aux_color_from_main": { "name": { "zh": "继承主粒子色 %", "en": "Color From Main %" } },
+    "aux_color": { "name": { "zh": "辅助粒子颜色", "en": "Color" } },
+    "aux_gravity": { "name": { "zh": "辅助重力 px/s²", "en": "Gravity px/s²" } },
+
+    "shading_enable": { "name": { "zh": "启用 3D 着色", "en": "Shading" } },
+    "light_angle": { "name": { "zh": "光源方位角", "en": "Light Angle" } },
+    "light_elevation": { "name": { "zh": "光源仰角 °", "en": "Light Elevation °" } },
+    "ambient": { "name": { "zh": "环境光 %", "en": "Ambient %" } },
+    "diffuse": { "name": { "zh": "漫反射 %", "en": "Diffuse %" } },
+    "specular": { "name": { "zh": "镜面高光 %", "en": "Specular %" } },
+
+    "world_offset_x": { "name": { "zh": "世界偏移 X px", "en": "World Offset X px" } },
+    "world_offset_y": { "name": { "zh": "世界偏移 Y px", "en": "World Offset Y px" } },
+    "world_offset_z": { "name": { "zh": "世界偏移 Z px", "en": "World Offset Z px" } },
+    "world_rot_x": { "name": { "zh": "世界旋转 X", "en": "World Rotation X" } },
+    "world_rot_y": { "name": { "zh": "世界旋转 Y", "en": "World Rotation Y" } },
+    "world_rot_z": { "name": { "zh": "世界旋转 Z", "en": "World Rotation Z" } },
+
+    "near_vanish": { "name": { "zh": "近端消失距离 px", "en": "Near Vanish px" } },
+    "near_start_fade": { "name": { "zh": "近端开始淡出 px", "en": "Near Start Fade px" } },
+    "far_start_fade": { "name": { "zh": "远端开始淡出 px", "en": "Far Start Fade px" } },
+    "far_vanish": { "name": { "zh": "远端消失距离 px", "en": "Far Vanish px" } },
 
     "camera_fov": { "name": { "zh": "摄像机视场角 °", "en": "Camera FOV °" } },
     "camera_orbit_x": { "name": { "zh": "摄像机俯仰", "en": "Camera Orbit X" } },
@@ -89,6 +171,10 @@
     "dof_enable": { "name": { "zh": "启用景深", "en": "Enable DOF" } },
     "dof_focus_z": { "name": { "zh": "对焦 Z 偏移 px", "en": "DOF Focus Z px" } },
     "dof_aperture": { "name": { "zh": "光圈大小 px", "en": "DOF Aperture px" } },
+
+    "motion_blur_enable": { "name": { "zh": "启用运动模糊", "en": "Motion Blur" } },
+    "shutter_angle": { "name": { "zh": "快门角度 °", "en": "Shutter Angle °" } },
+    "motion_blur_samples": { "name": { "zh": "运动模糊采样", "en": "Samples" } },
 
     "blend_mode": {
       "name": { "zh": "混合模式", "en": "Blend Mode" },
